@@ -1,5 +1,5 @@
 {
-  "name": "node-fullstack-workflow",
+  "name": "agent-workflow",
   "private": true,
   "license": "MIT",
   "packageManager": "pnpm@10.18.0",

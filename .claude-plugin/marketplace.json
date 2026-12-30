@@ -1,5 +1,5 @@
 {
-  "name": "node-fullstack-workflow",
+  "name": "agent-workflow",
   "description": "An AI-driven workflow for building Node fullstack apps: standards, workflow skills and recipes. NestJS and React today, Express and Next later.",
   "owner": {
     "name": "Akinur Rahman",

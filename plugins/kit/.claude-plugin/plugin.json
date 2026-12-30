@@ -6,7 +6,7 @@
     "email": "hello@akinurrahman.com",
     "url": "https://github.com/akinurrahman"
   },
-  "repository": "https://github.com/akinurrahman/node-fullstack-workflow",
+  "repository": "https://github.com/akinurrahman/agent-workflow",
   "license": "MIT",
   "keywords": [
     "nestjs",
