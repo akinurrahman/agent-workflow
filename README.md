@@ -111,6 +111,7 @@ agent-workflow/
       skills/                 # invokable as /android-kit:<skill>
         android-architecture/
         feature/
+        fix/
         git-conventions/
         testing-standards/
         verify/

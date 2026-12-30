@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Build one feature, or one slice of a bigger one, on a feat/<kebab-name> branch in an Android app with :shared and :app modules - checks a clean tree on an up-to-date main, writes a brief and waits for the user to confirm it, creates the branch and a docs/features/<kebab-name>.md feature file from template.md, plans the phases (shared, database, app, background work) with their test cases and stops at the plan gate, stops again to show the schema change and the migration SQL and to name anything that could lose data, then builds each phase tests first with one commit per reason (usually one per phase), runs the android-kit:verify gate, runs the device tests once at the end and marks the feature file done. Resumes from the first unchecked item in the feature file. Says so and stops when the work is a bug. Never pushes, never merges and never opens a PR. Run it as /android-kit:feature.
+description: Build one feature, or one slice of a bigger one, on a feat/<kebab-name> branch in an Android app with :shared and :app modules - checks a clean tree on an up-to-date main, writes a brief and waits for the user to confirm it, creates the branch and a docs/features/<kebab-name>.md feature file from template.md, plans the phases (shared, database, app, background work) with their test cases and stops at the plan gate, stops again to show the schema change and the migration SQL and to name anything that could lose data, then builds each phase tests first with one commit per reason (usually one per phase), runs the android-kit:verify gate, runs the device tests once at the end and marks the feature file done. Resumes from the first unchecked item in the feature file. Sends bug-shaped work to /android-kit:fix. Never pushes, never merges and never opens a PR. Run it as /android-kit:feature.
 disable-model-invocation: true
 allowed-tools: Bash(git branch --show-current), Bash(git status *), Bash(git fetch origin), Bash(git rev-list *), Bash(git log *), PowerShell(git branch --show-current), PowerShell(git status *), PowerShell(git fetch origin), PowerShell(git rev-list *), PowerShell(git log *)
 ---
@@ -178,8 +178,9 @@ Permissions:  none, or which and why
 Size check:
 
 - Bug-shaped (wrong behaviour, a small fix): stop with
-  `This is a bug, not a feature. This skill does not fix bugs.` Say what looks
-  wrong and where, and build nothing.
+  `This is a bug. Run /android-kit:fix.` The exception is a bug that
+  `/android-kit:fix` sent here, because it needs a migration, more files or
+  both modules: build it as a feature.
 - Too big for one PR: propose slices, each its own feature file, branch
   and PR, merged in order (`android-kit:git-conventions` rule 10). This run
   builds one slice. The others go in its "Later" section.
