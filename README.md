@@ -67,7 +67,15 @@ Add this to the app's `.claude/settings.json`. It turns `android-kit` on and `ki
 }
 ```
 
-Then run `/android-kit:feature` with the feature you want, or `/android-kit:verify` to check the work so far.
+Then run the skills in the app's folder:
+
+| Command                | Does                                                                  |
+| ---------------------- | --------------------------------------------------------------------- |
+| `/android-kit:feature` | builds one feature on its own branch, and stops for your approval     |
+| `/android-kit:fix`     | fixes one bug, starting with a test that fails                        |
+| `/android-kit:verify`  | runs the format check, lint, tests and builds                         |
+| `/android-kit:review`  | reviews the branch against the standards                              |
+| `/android-kit:pr`      | verifies and reviews the branch, pushes it and opens the pull request |
 
 ### Pinning a version
 
@@ -113,6 +121,7 @@ agent-workflow/
         feature/
         fix/
         git-conventions/
+        pr/
         review/
         testing-standards/
         verify/

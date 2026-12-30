@@ -119,7 +119,8 @@ Break the code the test guards, run the test, see it fail for the reason it
 names, restore. Required for rules, money, dates, stored state, "changed
 nothing", transactions, migrations, form state that must come back, and the
 request a screen makes. Optional for "the title shows". Report what you broke
-and which test failed in your final report, never in a commit message. Detail
+and which test failed in the PR summary or your final report, never in a commit
+message. Detail
 in `references/mutation-checks.md`.
 
 **7. Repositories are tested on a real database, never a mocked one.**

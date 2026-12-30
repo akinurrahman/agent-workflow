@@ -15,7 +15,8 @@ This skill is the gate. It does not cover:
   `android-kit:android-architecture` and `android-kit:testing-standards`. This
   skill runs their checks; it does not repeat them.
 - Which test cases a change needs. That is `android-kit:testing-standards`.
-- Commits. That is `android-kit:git-conventions`.
+- Commits. That is `android-kit:git-conventions`. Shipping the branch is
+  `android-kit:pr`.
 - Reviewing a change before it merges. That is `android-kit:review`.
 
 ## How to use this skill
@@ -120,7 +121,8 @@ inside the SDK folder that `local.properties` names.
 
 When `/android-kit:feature` runs this gate for a phase, steps 8 and 9 are "not
 run, left for the end of the feature". They run once, in its last step. Nobody
-else may use that reason.
+else may use that reason: `/android-kit:fix` and `/android-kit:pr` run them, or
+say `not run, no device`.
 
 ## The area checks
 

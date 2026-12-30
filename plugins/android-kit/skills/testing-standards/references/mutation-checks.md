@@ -67,7 +67,7 @@ only when it is a required guard, with a short comment saying why.
 
 ## Reporting
 
-In the final report, never in a commit message:
+In the PR summary or the final report, never in a commit message:
 
 ```
 Mutation checks

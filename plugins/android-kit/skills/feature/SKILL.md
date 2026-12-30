@@ -25,7 +25,7 @@ This skill orders the work. It does not cover:
 - How the code is shaped. That is `android-kit:android-architecture`.
 - Branch names and commit messages. That is `android-kit:git-conventions`.
 - The gate. That is `android-kit:verify`.
-- Shipping the branch. The user pushes it and opens the PR.
+- Shipping the branch. That is `android-kit:pr`, which the user runs.
 
 Each step loads only the skills it names. This skill does not repeat their
 rules.
@@ -66,7 +66,8 @@ is not `main`.
 
 **3. The feature file is the source of truth.**
 `docs/features/<kebab-name>.md`, created from [template.md](template.md),
-committed on the branch. `<kebab-name>` is the branch name without `feat/`.
+committed on the branch. `<kebab-name>` is the branch name without `feat/`:
+`android-kit:pr` finds the file by that name.
 Progress lives in its checkboxes and its `status`. Resuming means opening it
 and going on from the first unchecked item. Never redo a checked item.
 
@@ -377,10 +378,10 @@ Slice:     <n> of <total>, or none
 Commits:   every commit since origin/main, <hash> <subject>
 Device:    which tests ran on which device, or not needed and why
 Later:     the "Later" items, or none
-Next:      push the branch and open the PR yourself
+Run /android-kit:pr
 ```
 
-Do not push it or open the PR.
+The last line is exactly `Run /android-kit:pr`. Do not run it yourself.
 
 ## Hard rules
 
@@ -390,7 +391,7 @@ Do not push it or open the PR.
 - One feature file per feature, the source of truth. Never redo a checked
   item.
 - Never `done` while a needed device test has not run.
-- Never push. Never merge. Never open a PR.
+- Never push. Never merge. Never run `/android-kit:pr` or open a PR.
 - Never force push, never commit on `main`, never touch `main`.
 - Never a destructive migration, and never delete the app's data on a device,
   without the user's explicit consent.
