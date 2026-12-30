@@ -1,6 +1,6 @@
 {
   "name": "android-kit",
-  "description": "An AI-driven workflow for building Android apps with Kotlin and Jetpack Compose: architecture, tests, a gate and a feature flow. Room, Koin, WorkManager and a shared Kotlin module, no server.",
+  "description": "An AI-driven workflow for building Android apps with Kotlin and Jetpack Compose: architecture, tests, a gate, and feature, fix, review and pull request flows. Room, Koin, WorkManager and a shared Kotlin module, no server.",
   "author": {
     "name": "Akinur Rahman",
     "email": "hello@akinurrahman.com",
