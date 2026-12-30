@@ -13,6 +13,7 @@ This skill is the history. It does not cover:
 
 - The gate a commit must pass: the commands, their order and the report.
   That is `android-kit:verify`.
+- Reviewing a change before it merges. That is `android-kit:review`.
 - How the code is shaped. That is `android-kit:android-architecture`.
 
 ## How to use this skill
@@ -157,7 +158,7 @@ description says what changed, why, and how it was verified, with the
 **12. Merge with rebase. Only when green and reviewed.**
 Rebase and merge, never squash and never a merge commit, so each
 one-reason commit lands on `main` as written. Merge only when CI is green
-and a review found nothing left to fix. Delete the branch,
+and an `/android-kit:review` pass found nothing left to fix. Delete the branch,
 local and remote, after it merges.
 
 ## Releases
