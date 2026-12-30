@@ -1,4 +1,4 @@
-# node-fullstack-workflow
+# agent-workflow
 
 Pairs with nestjs-react-monorepo-starter. Covers the workflow from kickoff to release.
 
@@ -13,8 +13,8 @@ A Claude Code plugin marketplace. It hosts one plugin, `kit`.
 Run these two commands once per machine:
 
 ```
-claude plugin marketplace add akinurrahman/node-fullstack-workflow
-claude plugin install kit@node-fullstack-workflow
+claude plugin marketplace add akinurrahman/agent-workflow
+claude plugin install kit@agent-workflow
 ```
 
 To enable `kit` for everyone who clones a specific project, add this to that project's `.claude/settings.json`:
@@ -22,15 +22,15 @@ To enable `kit` for everyone who clones a specific project, add this to that pro
 ```json
 {
   "extraKnownMarketplaces": {
-    "node-fullstack-workflow": {
+    "agent-workflow": {
       "source": {
         "source": "github",
-        "repo": "akinurrahman/node-fullstack-workflow"
+        "repo": "akinurrahman/agent-workflow"
       }
     }
   },
   "enabledPlugins": {
-    "kit@node-fullstack-workflow": true
+    "kit@agent-workflow": true
   }
 }
 ```
@@ -42,7 +42,7 @@ Versions are not pinned yet. Once v1.0.0 is tagged, add a `ref` to the `source` 
 ```json
 "source": {
   "source": "github",
-  "repo": "akinurrahman/node-fullstack-workflow",
+  "repo": "akinurrahman/agent-workflow",
   "ref": "kit--v1.0.0"
 }
 ```
@@ -50,7 +50,7 @@ Versions are not pinned yet. Once v1.0.0 is tagged, add a `ref` to the `source` 
 ## Layout
 
 ```
-node-fullstack-workflow/
+agent-workflow/
   .claude-plugin/
     marketplace.json          # marketplace catalog
   plugins/
@@ -77,7 +77,7 @@ Each recipe is a folder under `plugins/kit/recipes/<name>/` with a `RECIPE.md` a
 
 ## Versioning
 
-Until v1.0.0, `plugin.json` has no `version` field, so each install tracks the current commit SHA on the configured branch. `claude plugin update kit@node-fullstack-workflow` fetches the latest commit.
+Until v1.0.0, `plugin.json` has no `version` field, so each install tracks the current commit SHA on the configured branch. `claude plugin update kit@agent-workflow` fetches the latest commit.
 
 Once v1.0.0 lands, `plugin.json` will set `version`, and users will stay on the cached copy until that string changes. Release tags follow the `kit--v<version>` format. Create one with:
 
