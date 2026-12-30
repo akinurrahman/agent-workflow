@@ -113,8 +113,10 @@ agent-workflow/
         feature/
         fix/
         git-conventions/
+        review/
         testing-standards/
         verify/
+      agents/                 # subagents, named android-kit:<agent>
 ```
 
 Each recipe is a folder under `plugins/kit/recipes/<name>/` with a `RECIPE.md` and a `reference/` folder next to it. Shared reference goes in `reference/shared/`. Web reference goes in `reference/web/`. Backend reference goes in `reference/api/<backend>/`. `RECIPE.md` follows `plugins/kit/skills/apply-recipe/template.md`. Apply a recipe to a project with `/kit:apply-recipe <name>`.

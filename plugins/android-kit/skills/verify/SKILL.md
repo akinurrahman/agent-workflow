@@ -16,6 +16,7 @@ This skill is the gate. It does not cover:
   skill runs their checks; it does not repeat them.
 - Which test cases a change needs. That is `android-kit:testing-standards`.
 - Commits. That is `android-kit:git-conventions`.
+- Reviewing a change before it merges. That is `android-kit:review`.
 
 ## How to use this skill
 
