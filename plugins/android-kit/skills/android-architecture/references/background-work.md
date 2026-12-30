@@ -41,8 +41,12 @@ date the job ran.
 
 A phone that was off for three months owes three entries. The catch-up adds
 one for each due date, each with its own date, in order. Never one entry for
-today that stands for all of them. `monthlyDueBy` in `money-and-dates.md`
-gives the list.
+today that stands for all of them. `monthlyDueBy` and `everyDaysDueBy` in
+`money-and-dates.md` give the list, and `example-repeating.md` adds the
+entries.
+
+Keep the last date added on the rule itself. Working it out from the newest
+entry brings back an entry the user deleted.
 
 ## Exact time
 

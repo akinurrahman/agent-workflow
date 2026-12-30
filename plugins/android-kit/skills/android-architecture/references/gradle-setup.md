@@ -25,20 +25,20 @@ plugins {
 spotless {
     lineEndings = com.diffplug.spotless.LineEnding.UNIX
     kotlin {
-        target("**/*.kt")
-        targetExclude("**/build/**")
+        target("*/src/**/*.kt")
         ktlint(libs.versions.ktlint.get())
     }
     kotlinGradle {
-        target("**/*.gradle.kts")
-        targetExclude("**/build/**")
+        target("*.gradle.kts", "*/*.gradle.kts")
         ktlint(libs.versions.ktlint.get())
     }
 }
 ```
 
 `lineEndings` and a `.gitattributes` file with `* text=auto eol=lf` keep the
-formatter from rewriting every file on Windows.
+formatter from rewriting every file on Windows. The targets name the source
+folders. A target of `**/*.kt` also walks through `build/`, and fails when
+another task is writing there.
 
 `.editorconfig`, which ktlint reads:
 

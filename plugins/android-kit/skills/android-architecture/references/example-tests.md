@@ -41,7 +41,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 
 class RoomInvoiceRepositoryTest {
-    private var today = LocalDate(2027, 2, 1)
+    private var today = LocalDate(2027, 1, 31)
     private val database = buildAppDatabase(Room.inMemoryDatabaseBuilder<AppDatabase>())
     private val repository = RoomInvoiceRepository(database) { today }
 
@@ -83,6 +83,7 @@ class RoomInvoiceRepositoryTest {
     @Test
     fun `adds one reminder when the check runs twice at once`() = runTest {
         create()
+        today = LocalDate(2027, 2, 1)
 
         val changed = List(2) { async { repository.catchUpOverdue() } }.awaitAll()
 
@@ -91,13 +92,46 @@ class RoomInvoiceRepositoryTest {
     }
 
     @Test
-    fun `adds no second reminder when a due date is saved again`() = runTest {
+    fun `keeps an overdue invoice overdue when it is edited, with one reminder`() = runTest {
         val id = create()
-        repository.catchUpOverdue()
-        repository.save(id, draft())
+        today = LocalDate(2027, 2, 1)
         repository.catchUpOverdue()
 
+        repository.save(id, draft(customer = "Blue Door Cafe"))
+
+        assertEquals(InvoiceStatus.OVERDUE, repository.find(id)?.status)
         assertEquals(1, reminderCount())
+    }
+
+    @Test
+    fun `saves a new invoice with a past due date as overdue, with its reminder`() = runTest {
+        today = LocalDate(2027, 2, 1)
+
+        val id = create()
+
+        assertEquals(InvoiceStatus.OVERDUE, repository.find(id)?.status)
+        assertEquals(1, reminderCount())
+    }
+
+    @Test
+    fun `makes an overdue invoice unpaid again when its due date moves to today`() = runTest {
+        val id = create()
+        today = LocalDate(2027, 2, 1)
+        repository.catchUpOverdue()
+
+        repository.save(id, draft(dueDate = today))
+
+        assertEquals(InvoiceStatus.UNPAID, repository.find(id)?.status)
+    }
+
+    @Test
+    fun `saves nothing when the reminder cannot be written`() = runTest {
+        today = LocalDate(2027, 2, 1)
+        exec("DROP TABLE invoice_reminders")
+
+        assertFailsWith<Exception> { create() }
+
+        assertEquals(emptyList(), repository.observeAll().first())
     }
 
     @Test
@@ -120,6 +154,7 @@ class RoomInvoiceRepositoryTest {
     @Test
     fun `rolls back the status when the reminder cannot be written`() = runTest {
         val id = create()
+        today = LocalDate(2027, 2, 1)
         exec("DROP TABLE invoice_reminders")
 
         assertFailsWith<Exception> { repository.catchUpOverdue() }
@@ -204,6 +239,27 @@ class MigrationTest {
         }
         migrated.close()
     }
+
+    @Test
+    fun `2 to 3 keeps every reminder`() = runTest {
+        val old = helper.createDatabase(2)
+        old.execSQL(
+            "INSERT INTO invoices (id, customer, amount_minor, due_date, status) " +
+                "VALUES (7, 'Asha Traders', 12345650, '2027-01-31', 'OVERDUE')",
+        )
+        old.execSQL(
+            "INSERT INTO invoice_reminders (id, invoice_id, due_date) VALUES (3, 7, '2027-01-31')",
+        )
+        old.close()
+
+        val migrated = helper.runMigrationsAndValidate(3, emptyList())
+
+        migrated.prepare("SELECT invoice_id, due_date FROM invoice_reminders WHERE id = 3").use {
+            it.step()
+            assertEquals(listOf("7", "2027-01-31"), List(2) { column -> it.getText(column) })
+        }
+        migrated.close()
+    }
 }
 ```
 
@@ -252,7 +308,8 @@ class AppDatabaseDeviceTest {
 ## The fake repository
 
 Hand-written, in `app/src/test`. It uses the real rules, so it refuses what
-the real one refuses.
+the real one refuses. It has no date, so it never marks anything overdue: that
+is tested on the real repository.
 
 ```kotlin
 package com.example.app.invoices

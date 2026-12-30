@@ -38,17 +38,13 @@ as an argument, and repositories take `Today` in the constructor.
 
 ## Repeating dates
 
-Count from the start date, never from the previous entry:
-
-```kotlin
-fun monthlyOccurrence(start: LocalDate, index: Int): LocalDate = start.plus(index, DateTimeUnit.MONTH)
-```
+`core/Schedule.kt` answers one question: from the start date, the last date
+already added and today, which dates are still due, oldest first.
 
 A rule that starts on 31 January is due on 28 February and then on 31 March.
 Adding a month to 28 February gives 28 March, and the rule never finds the
 31st again.
 
-A 28-day repeat is not a monthly one. It is
-`start.plus(index * 28, DateTimeUnit.DAY)`, and drifts through the month on
-purpose. Ask which of the two is meant when a request says "every 4 weeks" or
+A 28-day repeat is not a monthly one. `everyDaysDueBy` with 28 drifts through
+the month on purpose. Ask which of the two is meant when a request says "every 4 weeks" or
 "every month".

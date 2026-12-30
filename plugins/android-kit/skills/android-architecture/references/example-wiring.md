@@ -10,6 +10,8 @@ package com.example.app.core
 
 import com.example.app.core.database.AppDatabase
 import com.example.app.core.database.buildAppDatabase
+import com.example.app.expenses.ExpenseRepository
+import com.example.app.expenses.RoomExpenseRepository
 import com.example.app.invoices.InvoiceRepository
 import com.example.app.invoices.RoomInvoiceRepository
 import org.koin.dsl.module
@@ -18,6 +20,7 @@ val sharedModule = module {
     single<Today> { systemToday }
     single<AppDatabase> { buildAppDatabase(get()) }
     single<InvoiceRepository> { RoomInvoiceRepository(get(), get()) }
+    single<ExpenseRepository> { RoomExpenseRepository(get(), get(), get()) }
 }
 ```
 
@@ -158,6 +161,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.app.expenses.ExpenseRepository
 import com.example.app.invoices.InvoiceRepository
 import com.example.app.theme.AppTheme
 import kotlinx.coroutines.launch
@@ -165,14 +169,72 @@ import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
     private val invoices: InvoiceRepository by inject()
+    private val expenses: ExpenseRepository by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) { invoices.catchUpOverdue() }
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                invoices.catchUpOverdue()
+                expenses.catchUpRepeating()
+            }
         }
         setContent { AppTheme { AppNavigation() } }
     }
 }
 ```
+
+`src/main/AndroidManifest.xml`. The list of what Android may start.
+`android:name` on `application` is what makes Android run `MainApplication`.
+Without it the app builds, then crashes when the first screen asks Koin for
+something.
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:name=".MainApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+```
+
+`src/main/res/xml/data_extraction_rules.xml`.
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </device-transfer>
+</data-extraction-rules>
+```
+
+These backup settings keep the data on this phone only: no copy to the Google
+account and none to a new phone. Ask before choosing them, because a lost phone
+then means lost records (`database-safety.md`). A real app also sets
+`android:icon`.

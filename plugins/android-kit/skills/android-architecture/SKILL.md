@@ -49,7 +49,8 @@ Each file holds the detail for one area. Read it before you start there.
 | `references/example-viewmodel.md`       | build step 4: the list and form ViewModels                                           |
 | `references/example-screens.md`         | build step 5: the list and form screens, the confirm dialog, previews                |
 | `references/example-background.md`      | build step 6: the worker and the catch-up when the app opens                         |
-| `references/example-wiring.md`          | build step 7: Koin modules, navigation, the application and the activity             |
+| `references/example-repeating.md`       | you add entries that repeat, or one action that touches two features                 |
+| `references/example-wiring.md`          | build step 7: Koin modules, navigation, the application, activity and manifest       |
 | `references/example-tests.md`           | you write a test: where each kind sits and how it is wired                           |
 | `references/gradle-setup.md`            | you set up a module, add a dependency, or touch a build file                         |
 | `references/state-and-restore.md`       | you add state that must survive rotation or Android closing the app                  |
@@ -111,16 +112,16 @@ bug, not just an untidy file: the numbered rules below.
 
 **Earn it. Needs a trigger before it exists.** Build the simple form first.
 
-| Thing                                             | Trigger                                                         |
-| ------------------------------------------------- | --------------------------------------------------------------- |
-| A composable in its own file                      | it has a second caller, or the screen file passes ~300 lines    |
-| A shared component in `:app`'s `ui/`              | a second feature needs it. Not the first                        |
-| Paging 3                                          | the list can pass a few hundred rows                            |
-| A use case class between ViewModel and repository | two ViewModels run the same steps over two repositories         |
-| A transaction                                     | one action makes two writes, or reads and then writes (rule 10) |
-| A DataStore setting                               | the user can change it, and it is not a record                  |
-| A third Gradle module                             | build time or a second app needs it. Never one per feature      |
-| A string resource for UI text                     | the app gets a second language. Then all of them move at once   |
+| Thing                                             | Trigger                                                                |
+| ------------------------------------------------- | ---------------------------------------------------------------------- |
+| A composable in its own file                      | it has a second caller, or the screen file passes ~300 lines           |
+| A shared component in `:app`'s `ui/`              | a second feature needs it. Not the first                               |
+| Paging 3                                          | the list can pass a few hundred rows                                   |
+| A use case class between ViewModel and repository | two ViewModels put together the same reads. Never for writes (rule 10) |
+| A transaction                                     | one action makes two writes, or reads and then writes (rule 10)        |
+| A DataStore setting                               | the user can change it, and it is not a record                         |
+| A third Gradle module                             | build time or a second app needs it. Never one per feature             |
+| A string resource for UI text                     | the app gets a second language. Then all of them move at once          |
 
 An abstraction with one caller and no second caller in sight is not an
 abstraction. It is indirection. The repository interface is the one standing
@@ -203,10 +204,19 @@ reads one. Splitting an amount gives the leftover paise to the first parts,
 so the parts always add up. Detail in `references/money-and-dates.md`.
 
 **10. Writes that belong together run in one transaction.**
-Two writes for one action, or a read that decides a write, run inside the
-repository's `inTransaction`. Android can close the app between any two
-lines, and a transaction is all or nothing. ViewModels never call two
-repository methods for one action: add one method that does both.
+Two writes for one action, or a read that decides a write, run inside
+`database.inTransaction`, the one in `core/database` that every repository
+shares. Android can close the app between any two lines, and a transaction is
+all or nothing. ViewModels never call two repository methods for one action:
+add one method that does both.
+
+An action that touches two features is one method too, on the repository of
+the feature where it starts. `ExpenseRepository.bill` opens the transaction
+and calls `InvoiceRepository.save` inside it. The inner call joins the outer
+transaction, so an exception in either undoes both. A refused write is a
+result, and undoes nothing: call the one that can refuse first, and write the
+rest only when it worked. Two repositories never use each other in both
+directions. The code is in `references/example-repeating.md`.
 
 **11. Android is the only app.**
 Android is the only app. `jvm()` exists for tests and to keep Android classes
@@ -216,6 +226,15 @@ out of `commonMain`. No iOS target yet.
 that needs a `Context` goes in `androidMain`, and is a few lines: today only
 the database location. Nothing goes in `jvmMain`. The app and the tests both
 use `BundledSQLiteDriver`, so both run the same SQLite.
+
+The compiler holds half of this. An `android.*` import fails in the `jvm()`
+build, which `:shared:jvmTest` runs. A `java.*` or `javax.*` import gets
+through every build and lint, because both targets run on Java, so it is
+checked by hand. This prints nothing when all is well:
+
+```sh
+git grep --untracked -nE "javax?\." -- shared/src/commonMain
+```
 
 **12. Every screen gets its own ViewModel.**
 Without the two decorators below, Navigation 3 keeps ViewModels on the
@@ -251,7 +270,7 @@ form has a test that recreates its ViewModel. Detail in
 `references/state-and-restore.md`.
 
 **14. Background work can run late, twice, or not at all.**
-Three things hold for anything due on a date:
+Four things hold for anything due on a date:
 
 - The job is a repository method, like `catchUpOverdue()`, that does
   everything due up to today. The worker only calls it.
@@ -261,6 +280,8 @@ Three things hold for anything due on a date:
   makes the entry unique (this invoice, this due date) holds that, and the
   insert ignores a conflict. A check in code alone does not: two runs can
   pass it together.
+- An entry that repeats is added once for each missed date, never once for all
+  of them.
 
 Workers are scheduled with `enqueueUniquePeriodicWork`, so opening the app
 does not stack copies. Detail in `references/background-work.md`.
@@ -345,9 +366,11 @@ build) is `android-kit:verify`.
 7. Every confirmation is `ConfirmDialog`
 8. Every amount is a `Long` named `...Minor`; no `Double` or `Float` near
    money; no amount formatted by hand
-9. Two writes, or a read that decides a write, share one transaction
+9. Two writes, or a read that decides a write, share one transaction, also
+   when they are in two features
 10. `commonMain` imports nothing from `android.*`, `java.*` or `javax.*`, and
-    there is no `jvmMain` code
+    there is no `jvmMain` code. Run the search in rule 11: the compiler does
+    not stop `java.*`
 11. `NavDisplay` has both decorators, saveable state first
 12. Every form keeps its input in `SavedStateHandle`
 13. Work due on a date catches up when the app opens, and a unique index stops
@@ -406,8 +429,8 @@ shared/
 ├── schemas/                             exported by Room, committed
 └── src/
     ├── commonMain/kotlin/<pkg>/
-    │   ├── core/                        Money, Today, SharedModule
-    │   │   └── database/                AppDatabase, converters
+    │   ├── core/                        Money, Schedule, Today, SharedModule
+    │   │   └── database/                AppDatabase, converters, inTransaction
     │   └── <feature>/
     │       ├── <Entity>Status.kt        an enum and its labels
     │       ├── <Entity>.kt              the model and its draft
@@ -432,6 +455,8 @@ app/src/
 │       ├── <Entity>ListViewModel.kt     state class and ViewModel
 │       ├── <Entity>ListScreen.kt        Route, Screen, private parts, previews
 │       └── <Work>Worker.kt              only when the feature has a job
+├── main/AndroidManifest.xml             the application class, backup, permissions
+├── main/res/                            the app's name, the backup rules
 ├── debug/res/values/strings.xml         the debug app's name
 ├── test/                                ViewModels and screens, on the PC
 └── androidTest/                         a few full flows, on a device
