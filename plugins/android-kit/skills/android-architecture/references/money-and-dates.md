@@ -41,6 +41,43 @@ as an argument, and repositories take `Today` in the constructor.
 `core/Schedule.kt` answers one question: from the start date, the last date
 already added and today, which dates are still due, oldest first.
 
+```kotlin
+package com.example.app.core
+
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+
+fun monthlyDueBy(start: LocalDate, lastAdded: LocalDate?, today: LocalDate): List<LocalDate> =
+    dueBy(lastAdded, today) { index -> start.plus(index, DateTimeUnit.MONTH) }
+
+fun everyDaysDueBy(
+    start: LocalDate,
+    days: Int,
+    lastAdded: LocalDate?,
+    today: LocalDate,
+): List<LocalDate> {
+    require(days > 0)
+    return dueBy(lastAdded, today) { index -> start.plus(index * days, DateTimeUnit.DAY) }
+}
+
+private fun dueBy(
+    lastAdded: LocalDate?,
+    today: LocalDate,
+    occurrence: (Int) -> LocalDate,
+): List<LocalDate> = generateSequence(0) { it + 1 }
+    .map(occurrence)
+    .takeWhile { it <= today }
+    .filter { lastAdded == null || it > lastAdded }
+    .toList()
+```
+
+- The start date is the first due date. `lastAdded` is `null` until something
+  was added.
+- Nothing due gives an empty list, and so does asking again with the last date
+  it gave.
+- Each date is counted from the start date, never from the previous one.
+
 A rule that starts on 31 January is due on 28 February and then on 31 March.
 Adding a month to 28 February gives 28 March, and the rule never finds the
 31st again.

@@ -76,6 +76,16 @@ Name each of these out loud before writing it, with what is lost:
 `core/database/Transaction.kt` holds the only form, and every repository uses
 it:
 
+```kotlin
+package com.example.app.core.database
+
+import androidx.room3.immediateTransaction
+import androidx.room3.useWriterConnection
+
+internal suspend fun <T> AppDatabase.inTransaction(block: suspend () -> T): T =
+    useWriterConnection { connection -> connection.immediateTransaction { block() } }
+```
+
 DAO calls inside the block join the transaction. An exception rolls all of it
 back. Keep it short, and never wait for anything but the database inside it.
 
