@@ -111,6 +111,9 @@ import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.example.app.expenses.ExpenseDao
+import com.example.app.expenses.ExpenseEntity
+import com.example.app.expenses.ExpenseRuleEntity
 import com.example.app.invoices.InvoiceDao
 import com.example.app.invoices.InvoiceEntity
 import com.example.app.invoices.InvoiceReminderEntity
@@ -118,14 +121,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.LocalDate
 
 @Database(
-    entities = [InvoiceEntity::class, InvoiceReminderEntity::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    entities = [
+        InvoiceEntity::class,
+        InvoiceReminderEntity::class,
+        ExpenseRuleEntity::class,
+        ExpenseEntity::class,
+    ],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @ColumnTypeConverters(DateConverters::class)
 @ConstructedBy(AppDatabaseConstructor::class)
 internal abstract class AppDatabase : RoomDatabase() {
     abstract fun invoiceDao(): InvoiceDao
+
+    abstract fun expenseDao(): ExpenseDao
 }
 
 @Suppress("KotlinNoActualForExpect")
@@ -147,6 +157,6 @@ internal fun buildAppDatabase(builder: RoomDatabase.Builder<AppDatabase>): AppDa
     .build()
 ```
 
-Version 1 had only invoices. Reminders came with version 2, and Room could
-write that migration itself. A change it cannot write is in
-`database-safety.md`.
+Version 1 had only invoices, reminders came with version 2 and expenses with
+version 3 (`example-repeating.md`). Room could write both migrations itself. A
+change it cannot write is in `database-safety.md`.

@@ -43,6 +43,8 @@ fun scheduleOverdueCheck(context: Context) {
 
 The second caller is `MainActivity` in `example-wiring.md`, inside
 `repeatOnLifecycle(Lifecycle.State.STARTED)`. It runs each time the app comes
-to the front, and is the one that can be relied on.
+to the front, and is the one that can be relied on. The repeating expenses in
+`example-repeating.md` have only that caller: nobody sees an expense before the
+app is open, so a worker would add nothing.
 
 The rules behind this are in `background-work.md`.

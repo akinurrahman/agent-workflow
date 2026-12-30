@@ -52,10 +52,9 @@ interface InvoiceRepository {
 ```kotlin
 package com.example.app.invoices
 
-import androidx.room3.immediateTransaction
-import androidx.room3.useWriterConnection
 import com.example.app.core.Today
 import com.example.app.core.database.AppDatabase
+import com.example.app.core.database.inTransaction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -84,22 +83,29 @@ internal class RoomInvoiceRepository(private val database: AppDatabase, private 
             dueDate = dueDate,
             status = InvoiceStatus.UNPAID,
         )
-        if (id == null) return SaveInvoiceResult.Saved(dao.insert(entity))
-        return inTransaction {
-            if (find(id)?.canEdit != true) return@inTransaction SaveInvoiceResult.Refused
-            dao.update(entity)
-            SaveInvoiceResult.Saved(id)
+        return database.inTransaction {
+            val savedId = if (id == null) {
+                dao.insert(entity)
+            } else {
+                if (find(id)?.canEdit != true) return@inTransaction SaveInvoiceResult.Refused
+                dao.update(entity)
+                id
+            }
+            markOverdue()
+            SaveInvoiceResult.Saved(savedId)
         }
     }
 
-    override suspend fun markPaid(id: Long): Boolean = inTransaction {
+    override suspend fun markPaid(id: Long): Boolean = database.inTransaction {
         val entity = dao.findById(id) ?: return@inTransaction false
         if (!entity.toInvoice().canMarkPaid) return@inTransaction false
         dao.update(entity.copy(status = InvoiceStatus.PAID))
         true
     }
 
-    override suspend fun catchUpOverdue(): Int = inTransaction {
+    override suspend fun catchUpOverdue(): Int = database.inTransaction { markOverdue() }
+
+    private suspend fun markOverdue(): Int {
         val overdue = dao.findUnpaidDueBefore(today())
         overdue.forEach { entity ->
             dao.update(entity.copy(status = InvoiceStatus.OVERDUE))
@@ -107,11 +113,8 @@ internal class RoomInvoiceRepository(private val database: AppDatabase, private 
                 InvoiceReminderEntity(invoiceId = entity.id, dueDate = entity.dueDate),
             )
         }
-        overdue.size
+        return overdue.size
     }
-
-    private suspend fun <T> inTransaction(block: suspend () -> T): T =
-        database.useWriterConnection { connection -> connection.immediateTransaction { block() } }
 }
 ```
 
@@ -121,7 +124,12 @@ internal class RoomInvoiceRepository(private val database: AppDatabase, private 
   transaction. Otherwise it could be marked paid in between.
 - `return@inTransaction` leaves the block with a value and commits. Only an
   exception rolls back, so check first and write after.
-- Editing sets the status back to unpaid. A later due date may mean it is no
-  longer overdue, and the next catch-up decides again.
+- `save` writes the invoice as unpaid and runs the overdue step in the same
+  transaction. So a new invoice with a past due date is overdue at once, an
+  edited one stays overdue, and one whose due date moved later is unpaid
+  again. The reminder is right in each case, and no screen sees the step in
+  between.
+- `inTransaction` is shared by all repositories. It is in
+  `database-safety.md`.
 - `catchUpOverdue` takes no date. The repository asks `Today`, and tests pass
   their own.

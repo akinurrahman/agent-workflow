@@ -44,7 +44,7 @@ asks. Never answer with a delete to make it pass.
 By hand:
 
 ```kotlin
-internal val migration2To3 = object : Migration(2, 3) {
+internal val migration3To4 = object : Migration(3, 4) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE invoices ADD COLUMN note TEXT NOT NULL DEFAULT ''")
     }
@@ -52,14 +52,13 @@ internal val migration2To3 = object : Migration(2, 3) {
 ```
 
 `execSQL` is `androidx.sqlite.execSQL`. The migration is added with
-`.addMigrations(migration2To3)` in `buildAppDatabase`. A new `NOT NULL` column
+`.addMigrations(migration3To4)` in `buildAppDatabase`. A new `NOT NULL` column
 also needs the same default on the entity, `@ColumnInfo(defaultValue = "")`,
 or the migrated table does not match. When a migration is missing, the error
 suggests `fallbackToDestructiveMigration`. Never take that advice (rule 15).
 
-Write
-the SQL out in full. A constant or a table name taken from the code changes
-later, and the migration must not.
+Write the SQL out in full. A constant or a table name taken from the code
+changes later, and the migration must not.
 
 ## What can lose data
 
@@ -74,14 +73,15 @@ Name each of these out loud before writing it, with what is lost:
 
 ## Transactions
 
-`inTransaction` in `example-repository.md` is the only form:
-
-```kotlin
-database.useWriterConnection { connection -> connection.immediateTransaction { block() } }
-```
+`core/database/Transaction.kt` holds the only form, and every repository uses
+it:
 
 DAO calls inside the block join the transaction. An exception rolls all of it
 back. Keep it short, and never wait for anything but the database inside it.
+
+A repository method that opens a transaction may be called inside another one.
+The inner one becomes part of the outer one: when the outer one fails, what
+the inner one wrote is gone too. `example-repeating.md` has the case.
 
 ## Backup
 
@@ -89,5 +89,9 @@ Android can copy an app's data to the user's Google account and to their next
 phone. For an app whose only copy is on the phone, that is the one safety net
 it gets for free, and it also means the data leaves the phone. Which one the
 app wants is the user's decision, so ask, then write the answer in the
-manifest (`android:allowBackup` and `android:dataExtractionRules`) rather
-than leaving the default.
+manifest rather than leaving the default, which is on.
+
+`example-wiring.md` shows the answer "keep it on the phone". It takes two
+places: on Android 12 and newer, `allowBackup="false"` can still leave the copy
+to a new phone on, and only the rules file turns that off. A transfer type that
+the rules file does not mention is fully on.
