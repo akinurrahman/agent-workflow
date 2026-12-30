@@ -1,0 +1,20 @@
+{
+  "name": "android-kit",
+  "description": "An AI-driven workflow for building Android apps with Kotlin and Jetpack Compose: architecture, tests, a gate and a feature flow. Room, Koin, WorkManager and a shared Kotlin module, no server.",
+  "author": {
+    "name": "Akinur Rahman",
+    "email": "hello@akinurrahman.com",
+    "url": "https://github.com/akinurrahman"
+  },
+  "repository": "https://github.com/akinurrahman/agent-workflow",
+  "license": "MIT",
+  "keywords": [
+    "android",
+    "kotlin",
+    "jetpack-compose",
+    "room",
+    "workflow",
+    "claude-code"
+  ],
+  "defaultEnabled": false
+}

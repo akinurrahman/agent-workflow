@@ -1,6 +1,6 @@
 {
   "name": "agent-workflow",
-  "description": "An AI-driven workflow for building Node fullstack apps: standards, workflow skills and recipes. NestJS and React today, Express and Next later.",
+  "description": "AI-driven workflows for building apps, one plugin per stack: kit for Node fullstack apps, android-kit for Android apps.",
   "owner": {
     "name": "Akinur Rahman",
     "url": "https://github.com/akinurrahman"
@@ -10,6 +10,11 @@
       "name": "kit",
       "source": "./plugins/kit",
       "description": "An AI-driven workflow for building Node fullstack apps: standards, workflow skills and recipes. NestJS and React today, Express and Next later."
+    },
+    {
+      "name": "android-kit",
+      "source": "./plugins/android-kit",
+      "description": "An AI-driven workflow for building Android apps with Kotlin and Jetpack Compose: architecture, tests, a gate and a feature flow. Room, Koin, WorkManager and a shared Kotlin module, no server."
     }
   ]
 }
