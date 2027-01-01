@@ -1,18 +1,19 @@
 ---
 name: fix
-description: Fix a bug test-first on a fix/<kebab-name> branch in an Android app with :shared and :app modules - checks a clean tree on an up-to-date main, restates the bug and its likely cause and waits for the user to confirm it, branches, writes the smallest failing test and waits for the user to confirm it, makes the smallest fix that turns it green, and makes one fix(<scope>) commit holding the test and the fix. Stops and recommends /android-kit:feature when the fix needs a migration, a repair of rows already stored wrong, more than 5 non-test files, or real changes in both modules. Never pushes and never opens a PR. Run it as /android-kit:fix.
-disable-model-invocation: true
+description: Fix a bug test-first on a fix/<kebab-name> branch in an Android app with :shared and :app modules - checks a clean tree on an up-to-date main, restates the bug and its likely cause and waits for the user to confirm it, branches, writes the smallest failing test and waits for the user to confirm it, makes the smallest fix that turns it green, and makes one fix(<scope>) commit holding the test and the fix. Stops and recommends /android-kit:feature when the fix needs a migration, a repair of rows already stored wrong, more than 5 non-test files, or real changes in both modules. Never pushes and never opens a PR. Use only when the user asks to fix a bug or runs /android-kit:fix.
 allowed-tools: Bash(git branch --show-current), Bash(git status *), Bash(git fetch origin), Bash(git rev-list *), Bash(git log *), PowerShell(git branch --show-current), PowerShell(git status *), PowerShell(git fetch origin), PowerShell(git rev-list *), PowerShell(git log *)
 ---
 
 # Fix
 
-One bug, fixed test-first, on its own branch, in one commit. The user runs
-it as `/android-kit:fix`, with the bug described in the same message or the next.
+One bug, fixed test-first, on its own branch, in one commit. Start it
+only when the user asks for a bug to be fixed, in plain words or as
+`/android-kit:fix`, with the bug described in the same message or the next.
 
-Running `/android-kit:fix` and approving the test in step 4 is the user telling you
-to make the one commit in step 6, as `android-kit:git-conventions` rule 14
-requires. It covers that commit only: no other commit, no push, no PR.
+The user's request, not the skill running, is the permission. That request and
+approving the test in step 4 are the user telling you to make the one commit
+in step 6, as `android-kit:git-conventions` rule 14 requires. It covers that
+commit only: no other commit, no push, no PR.
 
 This skill orders the work. It does not cover:
 

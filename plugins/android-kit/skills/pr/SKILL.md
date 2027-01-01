@@ -1,18 +1,21 @@
 ---
 name: pr
-description: Ship the current branch of an Android app with :shared and :app modules - the one place a branch becomes a pull request. Checks the branch (not main, named <type>/<kebab-name>, clean tree, ahead of origin/main and not behind it), runs the android-kit:verify gate, runs android-kit:review, pushes the branch with git push -u origin HEAD, fills in the project's .github/pull_request_template.md from docs/features/<name>.md or the commit messages plus the verify report and the review verdict, and opens the PR with gh pr create. Stops and reports at the first failure. Never pushes main, never force pushes, never rebases, stashes or commits. Run it as /android-kit:pr when a branch is ready to merge.
-disable-model-invocation: true
+description: Ship the current branch of an Android app with :shared and :app modules - the one place a branch becomes a pull request. Checks the branch (not main, named <type>/<kebab-name>, clean tree, ahead of origin/main and not behind it), runs the android-kit:verify gate, runs android-kit:review, pushes the branch with git push -u origin HEAD, fills in the project's .github/pull_request_template.md from docs/features/<name>.md or the commit messages plus the verify report and the review verdict, and opens the PR with gh pr create. Stops and reports at the first failure. Never pushes main, never force pushes, never rebases, stashes or commits. Use only when the user asks to open a PR for the branch or runs /android-kit:pr, never because the work looks finished.
 allowed-tools: Bash(git branch --show-current), Bash(git status *), Bash(git fetch origin), Bash(git rev-list *), Bash(git merge-base *), Bash(git log *), Bash(gh --version), Bash(gh auth status), PowerShell(git branch --show-current), PowerShell(git status *), PowerShell(git fetch origin), PowerShell(git rev-list *), PowerShell(git merge-base *), PowerShell(git log *), PowerShell(gh --version), PowerShell(gh auth status)
 ---
 
 # PR
 
 The one place a branch ships. It runs the gate, then the review, then pushes
-the branch and opens the pull request. The user runs it as `/android-kit:pr`.
+the branch and opens the pull request. Start it only when the user asks for
+a pull request, in plain words or as `/android-kit:pr`. Never start it on your
+own because the work looks finished. If it is not clear that the user asked, ask
+first.
 
-Running `/android-kit:pr` is the user telling you to push this branch, as
-`android-kit:git-conventions` rule 14 requires. It covers this branch and this run
-only, and nothing else: no other branch, no `main`, no force push.
+The user's request, not the skill running, is the permission to push this
+branch, as `android-kit:git-conventions` rule 14 requires. It covers
+this branch and this run only, and nothing else: no other branch, no `main`, no
+force push.
 
 This skill ships a branch. It does not cover:
 
