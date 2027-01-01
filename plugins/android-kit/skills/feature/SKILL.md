@@ -1,22 +1,23 @@
 ---
 name: feature
-description: Build one feature, or one slice of a bigger one, on a feat/<kebab-name> branch in an Android app with :shared and :app modules - checks a clean tree on an up-to-date main, writes a brief and waits for the user to confirm it, creates the branch and a docs/features/<kebab-name>.md feature file from template.md, plans the phases (shared, database, app, background work) with their test cases and stops at the plan gate, stops again to show the schema change and the migration SQL and to name anything that could lose data, then builds each phase tests first with one commit per reason (usually one per phase), runs the android-kit:verify gate, runs the device tests once at the end and marks the feature file done. Resumes from the first unchecked item in the feature file. Sends bug-shaped work to /android-kit:fix. Never pushes, never merges and never opens a PR. Run it as /android-kit:feature.
-disable-model-invocation: true
+description: Build one feature, or one slice of a bigger one, on a feat/<kebab-name> branch in an Android app with :shared and :app modules - checks a clean tree on an up-to-date main, writes a brief and waits for the user to confirm it, creates the branch and a docs/features/<kebab-name>.md feature file from template.md, plans the phases (shared, database, app, background work) with their test cases and stops at the plan gate, stops again to show the schema change and the migration SQL and to name anything that could lose data, then builds each phase tests first with one commit per reason (usually one per phase), runs the android-kit:verify gate, runs the device tests once at the end and marks the feature file done. Resumes from the first unchecked item in the feature file. Sends bug-shaped work to /android-kit:fix. Never pushes, never merges and never opens a PR. Use only when the user asks to build a feature or runs /android-kit:feature.
 allowed-tools: Bash(git branch --show-current), Bash(git status *), Bash(git fetch origin), Bash(git rev-list *), Bash(git log *), PowerShell(git branch --show-current), PowerShell(git status *), PowerShell(git fetch origin), PowerShell(git rev-list *), PowerShell(git log *)
 ---
 
 # Feature
 
 One feature, or one slice of one, planned and built in phases on its own
-branch. The user runs it as `/android-kit:feature`, with the feature described
-in the same message or the next.
+branch. Start it only when the user asks for a feature to be built, in plain
+words or as `/android-kit:feature`, with the feature described in the same
+message or the next.
 
-Running `/android-kit:feature` and confirming the brief in step 1 is the user
-telling you to make the feature file commit in step 2. Approving the plan in
-step 3 is the user telling you to make every commit of the phases on this
-branch, and approving the migration in step 4 covers the database commit, as
-`android-kit:git-conventions` rule 14 requires. No extra stop per commit. It
-covers commits on this branch only: no push, no merge, no PR.
+The user's request, not the skill running, is the permission. That request and
+confirming the brief in step 1 are the user telling you to make the feature file
+commit in step 2. Approving the plan in step 3 is the user telling you to make
+every commit of the phases on this branch, and approving the migration in step 4
+covers the database commit, as `android-kit:git-conventions` rule 14 requires.
+No extra stop per commit. It covers commits on this branch only: no push, no
+merge, no PR.
 
 This skill orders the work. It does not cover:
 
